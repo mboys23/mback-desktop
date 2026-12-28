@@ -5,8 +5,11 @@
 export const HOME = "https://www.mback.uz";
 // The site answers under both names; the bare one redirects to the other.
 const NAMES = [HOME, "https://mback.uz"];
-// Where the app opens the first time, and when what it remembered is gone.
+// The app is Mback View alone: it opens there, and the rest of the site (the
+// landing, Mback Cashback) is for the computer's browser.
 export const FIRST = "/view";
+/** Whether a page of the site is one of Mback View's. @param {string} path */
+export const isView = (path) => path === FIRST || path.startsWith(`${FIRST}/`);
 
 export const MIN = { width: 900, height: 600 };
 const USUAL = { width: 1440, height: 900 };
@@ -46,6 +49,19 @@ export function inApp(url, origins) {
   }
 }
 
+/**
+ * Whether an address is a page of Mback View: the only pages a window shows.
+ * @param {string} url
+ * @param {Set<string>} origins
+ */
+export function inView(url, origins) {
+  try {
+    return inApp(url, origins) && isView(new URL(url).pathname);
+  } catch {
+    return false;
+  }
+}
+
 /** A picture or a file the page itself made, opened in a window of its own. @param {string} url @param {Set<string>} origins */
 export const isOwnBlob = (url, origins) => url.startsWith("blob:") && inApp(url, origins);
 
@@ -66,8 +82,8 @@ export function outside(url) {
 /** The page of an address, without what was asked of it. @param {string} url */
 export const pathOf = (url) => new URL(url).pathname;
 
-/** The page to open: the one remembered, if it can be one. @param {unknown} saved */
-export const startPath = (saved) => (typeof saved === "string" && /^\/(?!\/)[\w\-./]{0,200}$/.test(saved) ? saved : FIRST);
+/** The page to open: the one remembered, if it is one of Mback View's. @param {unknown} saved */
+export const startPath = (saved) => (typeof saved === "string" && /^\/(?!\/)[\w\-./]{0,200}$/.test(saved) && isView(saved) ? saved : FIRST);
 
 /**
  * @typedef {{ x: number; y: number; width: number; height: number }} Box

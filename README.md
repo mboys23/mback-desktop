@@ -1,6 +1,6 @@
 # Mback Desktop
 
-Mback kompyuter uchun: **Mback View** va **Mback Cashback** o'z oynasida, Mac va Windows'da.
+Mback kompyuter uchun: **Mback View** o'z oynasida, Mac va Windows'da.
 
 Bu yupqa qobiq (Electron): oyna ichida `https://www.mback.uz` ochiladi. Sayt kodi bu yerda
 saqlanmaydi, shuning uchun sayt deploy qilinsa ilova ham yangilanadi — foydalanuvchi qayta
@@ -8,11 +8,16 @@ yuklab olmaydi. Yangi versiya faqat qobiqning o'zi o'zgarganda chiqariladi.
 
 ## Nima qiladi
 
-- **Ochilish.** Birinchi marta `/view` ochiladi, keyin oxirgi ochilgan sahifa. Sahifa endi yo'q
-  bo'lsa (404) bosh sahifaga o'tadi. Oyna joyi va o'lchami eslab qolinadi.
+- **Faqat Mback View.** Ilova `/view` da ochiladi va shu yerda qoladi. Saytning boshqa sahifalari
+  (bosh sahifa, Mback Cashback, profil) ilovada ko'rsatilmaydi: ularga havola bosilsa, kompyuterning
+  brauzerida ochiladi. Oyna joyi va o'lchami eslab qolinadi.
+- **Boshqa Mac uchun yig'ilgan versiya.** Intel versiyasi Apple Silicon (M1 va undan yangi) Mac'da
+  Rosetta orqali ishlaydi va hamma joyda qotadi. Ilova buni ochilishda aytadi va to'g'ri versiyani
+  yuklab olishni taklif qiladi.
 - **Bir nechta oyna.** `Cmd/Ctrl+N` — ikkinchi monitor uchun yana bir oyna.
-- **Havolalar.** Saytning o'z sahifalari ilovada qoladi; boshqa hamma havola (Telegram bot orqali
-  kirish, kanal, birjalar) kompyuterning brauzerida yoki Telegram'ida ochiladi.
+- **Havolalar.** Mback View sahifalari ilovada qoladi; boshqa hamma havola (saytning qolgan
+  sahifalari, Telegram bot orqali kirish, kanal, birjalar) kompyuterning brauzerida yoki
+  Telegram'ida ochiladi.
 - **Kirish.** Saytdagidek, Telegram bot orqali; sessiya ilova ichida saqlanadi.
 - **Internet yo'q bo'lsa.** Ilovaning o'z sahifasi chiqadi va aloqa tiklanganda o'zi qaytadi.
 - **Menyu.** Saytda tanlangan tilda (o'zbek, rus, ingliz). Yorliqlari brauzer o'ziga olib

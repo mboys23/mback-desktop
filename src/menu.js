@@ -186,7 +186,6 @@ export function buildMenu(lang, acts, platform = process.platform) {
       label: t.go,
       submenu: [
         { label: "Mback View", click: () => acts.go("/view") },
-        { label: "Mback Cashback", click: () => acts.go("/") },
         { type: "separator" },
         { label: t.back, accelerator: mac ? "Cmd+[" : "Alt+Left", click: acts.back },
         { label: t.forward, accelerator: mac ? "Cmd+]" : "Alt+Right", click: acts.forward },

@@ -1,7 +1,7 @@
 // @ts-check
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { baseOf, boundsFor, FIRST, HOME, inApp, isOwnBlob, langOf, MIN, originsOf, outside, pathOf, startPath } from "./rules.js";
+import { baseOf, boundsFor, FIRST, HOME, inApp, inView, isOwnBlob, langOf, MIN, originsOf, outside, pathOf, startPath } from "./rules.js";
 
 const site = originsOf(HOME);
 
@@ -14,6 +14,17 @@ test("the site is the app under both of its names, and nothing else is", () => {
   assert.equal(inApp("http://www.mback.uz/", site), false);
   assert.equal(inApp("javascript:alert(1)", site), false);
   assert.equal(inApp("not an address", site), false);
+});
+
+test("a window shows Mback View and no other page of the site", () => {
+  assert.equal(inView("https://www.mback.uz/view", site), true);
+  assert.equal(inView("https://mback.uz/view?symbol=XAUUSD#x", site), true);
+  assert.equal(inView("https://www.mback.uz/view/chart", site), true);
+  assert.equal(inView("https://www.mback.uz/", site), false);
+  assert.equal(inView("https://www.mback.uz/profile", site), false);
+  assert.equal(inView("https://www.mback.uz/viewer", site), false);
+  assert.equal(inView("https://evil.example/view", site), false);
+  assert.equal(inView("not an address", site), false);
 });
 
 test("a picture the page made is its own, another page's is not", () => {
@@ -39,9 +50,12 @@ test("the site developed against is this computer's, and only before packaging",
   assert.deepEqual([...originsOf("http://localhost:3000")], ["http://localhost:3000"]);
 });
 
-test("it opens where it was left, if that can be a page", () => {
-  assert.equal(startPath("/history"), "/history");
-  assert.equal(startPath("/guide/exness-1"), "/guide/exness-1");
+test("it opens where it was left, if that is a page of Mback View", () => {
+  assert.equal(startPath("/view"), "/view");
+  assert.equal(startPath("/view/chart"), "/view/chart");
+  assert.equal(startPath("/"), FIRST);
+  assert.equal(startPath("/history"), FIRST);
+  assert.equal(startPath("/viewer"), FIRST);
   assert.equal(startPath("//evil.example"), FIRST);
   assert.equal(startPath("/view?token=1"), FIRST);
   assert.equal(startPath("https://evil.example"), FIRST);
