@@ -45,7 +45,8 @@ npm run dist:win   # dist/Mback-windows-setup.exe (Mac'da ham yig'iladi)
 npm run icons      # build/icon.svg dan belgilarni qayta chizish (Chrome kerak)
 ```
 
-Sozlamalar `electron-builder.yml` da. Versiya `package.json` dagi `version`.
+Sozlamalar `electron-builder.yml` da (sertifikatsiz Mac yig'ilishi uchun farqlari
+`electron-builder.adhoc.yml` da). Versiya `package.json` dagi `version`.
 
 GitHub'da ham yig'iladi (`.github/workflows/installers.yml`): Actions'dan qo'lda, yoki `v0.1.0`
 kabi teg push qilinganda — shunda o'rnatuvchilar qoralama (draft) release'ga qo'yiladi.
@@ -64,19 +65,54 @@ Shuning uchun fayl nomlarida versiya yo'q, repo esa ochiq (public) bo'lishi kera
 
 Boshqa joyda saqlansa, saytda `NEXT_PUBLIC_DESKTOP_DOWNLOADS` ni o'sha manzilga qo'ying.
 
-## Imzo: hozircha yo'q
+## Imzolash va notarizatsiya
 
-O'rnatuvchilar imzolanmagan, shuning uchun birinchi ochishda ogohlantirish chiqadi:
+**Mac.** `npm run dist:mac` (`scripts/dist-mac.mjs`) nima borligiga qarab o'zi tanlaydi:
 
-- **Mac.** Ilova faqat shu build uchun ("ad hoc") imzolangan. Yuklab olingan nusxani macOS
-  birinchi marta ochmaydi: System Settings → Privacy & Security → pastda "Open Anyway".
-  Ogohlantirishsiz bo'lishi uchun Apple Developer akkaunti (yiliga $99) va notarizatsiya kerak:
-  `electron-builder.yml` da `identity` ni olib tashlab, `hardenedRuntime: true` qilinadi.
-- **Windows.** "Windows protected your PC" chiqadi: More info → Run anyway. Ogohlantirishsiz
-  bo'lishi uchun kod imzolash sertifikati kerak.
+| Nima bor | Natija |
+|---|---|
+| Sertifikat yo'q | Faqat shu build uchun ("ad hoc") imzo. Yuklab olingan nusxani macOS birinchi marta ochmaydi: System Settings → Privacy & Security → "Open Anyway" |
+| "Developer ID Application" sertifikati | Imzolanadi, lekin macOS baribir ogohlantiradi |
+| Sertifikat va Apple'ning notarizatsiya kaliti | Imzolanadi, notarizatsiya qilinadi, ogohlantirishsiz ochiladi |
 
-Imzo bo'lmaguncha avtomatik yangilanish ham yo'q (macOS imzosiz ilovani yangilamaydi): yangi
-qobiq chiqsa, foydalanuvchi qayta yuklab oladi. Sayt o'zgarishlari bunga bog'liq emas.
+Oxirida skript natijani macOS tekshirgandek tekshiradi; notarizatsiya o'tgan bo'lsa
+`Gatekeeper: ... accepted; source=Notarized Developer ID` deb yozadi.
+
+Kerakli narsalar (Apple Developer akkaunti, yiliga $99; iOS ilova uchun ochilgani yetadi):
+
+1. **Sertifikat.** Keychain Access → Certificate Assistant → "Request a Certificate From a
+   Certificate Authority…" → faylga saqlang. developer.apple.com → Certificates → "+" →
+   **Developer ID Application** → o'sha faylni yuklang, `.cer` ni yuklab olib, ikki marta bosing.
+   Buni faqat akkaunt egasi (Account Holder) qila oladi. Shundan keyin shu Mac'da
+   `npm run dist:mac` o'zi imzolaydi.
+2. **Notarizatsiya kaliti.** App Store Connect → Users and Access → Integrations →
+   App Store Connect API → yangi kalit (Developer roli yetadi). `.p8` fayl bir marta yuklab
+   olinadi; Key ID va Issuer ID shu sahifada.
+3. **Shu Mac'da notarizatsiya.** Kalitni bir marta saqlab qo'ying, keyin profil nomi bilan yig'ing:
+
+   ```bash
+   xcrun notarytool store-credentials mback --key ~/AuthKey_XXXX.p8 --key-id XXXX --issuer <Issuer ID>
+   APPLE_KEYCHAIN_PROFILE=mback npm run dist:mac
+   ```
+
+4. **GitHub'da.** Keychain Access → My Certificates → "Developer ID Application: …" → Export →
+   `.p12` (parol qo'ying). Repo → Settings → Secrets and variables → Actions:
+
+   | Secret | Qiymati |
+   |---|---|
+   | `MAC_CERTIFICATE_P12` | `.p12` fayl base64'da: `base64 -i sertifikat.p12 \| pbcopy` |
+   | `MAC_CERTIFICATE_PASSWORD` | `.p12` ga qo'yilgan parol |
+   | `APPLE_API_KEY_P8` | `.p8` faylning matni (`-----BEGIN PRIVATE KEY-----` bilan birga) |
+   | `APPLE_API_KEY_ID` | Key ID |
+   | `APPLE_API_ISSUER` | Issuer ID |
+
+   Secret'lar bo'lmasa GitHub avvalgidek ad hoc yig'adi. `.p12` va `.p8` fayllarni repoga qo'shmang.
+
+**Windows.** Imzolanmagan: "Windows protected your PC" chiqadi (More info → Run anyway).
+Ogohlantirishsiz bo'lishi uchun kod imzolash sertifikati yoki Microsoft Store kerak.
+
+Avtomatik yangilanish hali yo'q: yangi qobiq chiqsa, foydalanuvchi qayta yuklab oladi.
+Sayt o'zgarishlari bunga bog'liq emas.
 
 ## Tuzilishi
 
@@ -85,3 +121,4 @@ qobiq chiqsa, foydalanuvchi qayta yuklab oladi. Sayt o'zgarishlari bunga bog'liq
 - `src/menu.js` — menyular uch tilda
 - `src/offline.html` — internet yo'q paytdagi sahifa
 - `build/` — belgilar (`icon.svg` manba)
+- `scripts/dist-mac.mjs` — Mac o'rnatuvchilari: sertifikat bo'lsa imzolab, notarizatsiya qiladi

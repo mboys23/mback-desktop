@@ -1,0 +1,12 @@
+# The Mac build without an Apple Developer ID: all of electron-builder.yml,
+# signed another way. `npm run dist:mac` takes this by itself when it finds no
+# certificate (scripts/dist-mac.mjs).
+extends: ./electron-builder.yml
+mac:
+  # Signed for this build alone ("ad hoc"), which an Apple Silicon Mac needs
+  # to run it at all. A downloaded copy must still be let through once in
+  # System Settings > Privacy & Security.
+  identity: "-"
+  # The hardened runtime is for notarizing, and with an ad hoc signature it
+  # would keep the app from loading its own libraries.
+  hardenedRuntime: false
