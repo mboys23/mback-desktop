@@ -1,0 +1,50 @@
+# How the installers are made: `npm run dist:mac`, `npm run dist:win`.
+appId: com.mback.desktop
+productName: Mback
+copyright: © Mback
+directories:
+  output: dist
+  buildResources: build
+files:
+  - src/**/*
+  - "!src/**/*.test.js"
+asar: true
+# The app's own binary does nothing but run the app: not as plain Node, not
+# with a debugger asked for from outside, and from nowhere but its own archive.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+
+mac:
+  category: public.app-category.finance
+  icon: build/icon-mac.png
+  # No Apple Developer ID yet: signed for this build alone ("ad hoc"), which
+  # an Apple Silicon Mac needs to run it at all. A downloaded copy must still
+  # be let through once in System Settings > Privacy & Security.
+  identity: "-"
+  # The hardened runtime is for notarizing, and with an ad hoc signature it
+  # would keep the app from loading its own libraries. On with a Developer ID.
+  hardenedRuntime: false
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+  # Without the version: the site's download page links to the latest
+  # release's files by these names (web: lib/config.ts, DESKTOP_DOWNLOADS).
+  artifactName: Mback-mac-${arch}.${ext}
+dmg:
+  title: Mback
+
+win:
+  icon: build/icon-win.png
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  # One click, for this user alone: no administrator's password asked.
+  oneClick: true
+  perMachine: false
+  shortcutName: Mback
+  uninstallDisplayName: Mback
+  artifactName: Mback-windows-setup.${ext}
