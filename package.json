@@ -1,8 +1,8 @@
 {
   "name": "mback-desktop",
   "productName": "Mback",
-  "version": "0.1.1",
-  "description": "Mback kompyuter uchun: Mback View va Mback Cashback o'z oynasida",
+  "version": "1.0.0",
+  "description": "Mback kompyuter uchun: Mback View o'z oynasida",
   "author": "Mback",
   "homepage": "https://www.mback.uz",
   "private": true,
