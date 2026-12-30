@@ -42,7 +42,8 @@ npm test           # qoidalar testlari
 ```bash
 npm run dist:mac   # dist/Mback-mac-arm64.dmg (Apple Silicon) va dist/Mback-mac-x64.dmg (Intel)
 npm run dist:win   # dist/Mback-windows-setup.exe (Mac'da ham yig'iladi)
-npm run icons      # build/icon.svg dan belgilarni qayta chizish (Chrome kerak)
+npm run dist:store # dist/Mback-windows-store.appx: Microsoft Store paketi (faqat Windows'da yig'iladi)
+npm run icons      # build/icon.svg dan belgilarni qayta chizish (Chrome kerak); Store belgilari build/appx/ da
 ```
 
 Sozlamalar `electron-builder.yml` da (sertifikatsiz Mac yig'ilishi uchun farqlari
@@ -50,6 +51,7 @@ Sozlamalar `electron-builder.yml` da (sertifikatsiz Mac yig'ilishi uchun farqlar
 
 GitHub'da ham yig'iladi (`.github/workflows/installers.yml`): Actions'dan qo'lda, yoki `v0.1.0`
 kabi teg push qilinganda — shunda o'rnatuvchilar qoralama (draft) release'ga qo'yiladi.
+Store paketi release'ga qo'yilmaydi: u yig'ilishning `store-package` artefaktida turadi.
 
 ## Chiqarish
 
@@ -108,8 +110,19 @@ Kerakli narsalar (Apple Developer akkaunti, yiliga $99; iOS ilova uchun ochilgan
 
    Secret'lar bo'lmasa GitHub avvalgidek ad hoc yig'adi. `.p12` va `.p8` fayllarni repoga qo'shmang.
 
-**Windows.** Imzolanmagan: "Windows protected your PC" chiqadi (More info → Run anyway).
-Ogohlantirishsiz bo'lishi uchun kod imzolash sertifikati yoki Microsoft Store kerak.
+**Windows.** Saytdagi o'rnatuvchi (`.exe`) imzolanmagan: "Windows protected your PC" chiqadi
+(More info → Run anyway). Ogohlantirishsiz yo'l — Microsoft Store: paketni Store o'zi imzolaydi.
+
+1. **Paket.** GitHub → Actions → Installers → yig'ilishning `store-package` artefakti
+   (`Mback-windows-store.appx`). U imzolanmagan va o'zi o'rnatilmaydi: faqat Store uchun.
+2. **Yuborish.** Partner Center → Apps and games → Mback → Start submission → Packages ga
+   shu faylni yuklang.
+3. **Versiya.** Store birinchi raqami 0 bo'lgan versiyani olmaydi (`0.1.1` yo'q, `1.0.0` bo'ladi),
+   va har yuborishda versiya oldingisidan katta bo'lishi kerak.
+
+Paketning Store'dagi nomi va nashriyotchisi `electron-builder.yml` dagi `appx` da: ular
+Partner Center → Mback → Product identity dagi qiymatlar bilan bir xil bo'lishi shart.
+Store sahifasi: `https://apps.microsoft.com/detail/9N5RJ66QLM9Z`.
 
 Avtomatik yangilanish hali yo'q: yangi qobiq chiqsa, foydalanuvchi qayta yuklab oladi.
 Sayt o'zgarishlari bunga bog'liq emas.
@@ -120,5 +133,5 @@ Sayt o'zgarishlari bunga bog'liq emas.
 - `src/rules.js` — nima ilovada qoladi, nima tashqariga chiqadi (Electron'siz, testlanadi)
 - `src/menu.js` — menyular uch tilda
 - `src/offline.html` — internet yo'q paytdagi sahifa
-- `build/` — belgilar (`icon.svg` manba)
+- `build/` — belgilar (`icon.svg` manba; `appx/` — Microsoft Store paketi uchun)
 - `scripts/dist-mac.mjs` — Mac o'rnatuvchilari: sertifikat bo'lsa imzolab, notarizatsiya qiladi

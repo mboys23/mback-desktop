@@ -15,7 +15,8 @@
     "test": "node --test \"src/**/*.test.js\"",
     "icons": "node scripts/make-icons.mjs",
     "dist:mac": "node scripts/dist-mac.mjs",
-    "dist:win": "electron-builder --win --publish never"
+    "dist:win": "electron-builder --win --publish never",
+    "dist:store": "electron-builder --win appx --x64 --publish never"
   },
   "devDependencies": {
     "electron": "45.8.2",

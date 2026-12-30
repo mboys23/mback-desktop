@@ -1,4 +1,4 @@
-# How the installers are made: `npm run dist:mac`, `npm run dist:win`.
+# How the installers are made: `npm run dist:mac`, `npm run dist:win`, `npm run dist:store`.
 appId: com.mback.desktop
 productName: Mback
 copyright: © Mback
@@ -47,3 +47,19 @@ nsis:
   shortcutName: Mback
   uninstallDisplayName: Mback
   artifactName: Mback-windows-setup.${ext}
+# The Microsoft Store's package: `npm run dist:store`, on Windows alone (GitHub
+# makes it). It is for the Store, which signs it: Windows installs none that
+# is not signed, so it is not an installer to hand out.
+appx:
+  # The app's identity in the Store, as Partner Center gives it (Product
+  # management > Product identity). The Store takes no package with another.
+  identityName: Mback.Mback
+  publisher: CN=1631ADF4-2FC7-43C4-9F28-A8984B79C1EF
+  publisherDisplayName: Mback
+  applicationId: Mback
+  displayName: Mback
+  # The menus' languages. The first is the one Windows falls back to.
+  languages: [en-US, uz-Latn-UZ, ru-RU]
+  # Nothing behind the icons (build/appx, `npm run icons`): each is a tile of its own.
+  backgroundColor: transparent
+  artifactName: Mback-windows-store.${ext}
